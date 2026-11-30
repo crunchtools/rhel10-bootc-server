@@ -62,6 +62,26 @@ RUN curl -fsSL --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 3
     rm -f /tmp/rclone.rpm && \
     test "$(rclone version | head -1)" = "rclone v${RCLONE_RPM_VERSION}"
 
+# /usr/local lives in /var, as it did before composefs (a2064). The RHEL 10 base
+# ships /usr/local as read-only image content, so anything a host playbook puts
+# there -- Ashigaru's seat_host role installs check_seat_audit, the seat fence
+# hook and loader, ashigaru-kv and friends under /usr/local/libexec -- needs
+# `bootc usr-overlay`, and that overlay is gone at the next boot. Gloval's
+# reboot on 2026-11-29 took check_seat_audit with it: seat-audit-check failed
+# every five minutes and the host sat degraded. The base already ships the
+# tmpfiles line for /var/usrlocal (rpm-ostree-0-integration-opt-usrlocal.conf);
+# the link makes it the real thing and the subdirectories make a fresh host's
+# copy into /usr/local/libexec land without a mkdir. The image's /usr/local
+# holds only empty directories, which the check refuses to throw away if not.
+RUN set -e; \
+    test -z "$(find /usr/local -mindepth 1 ! -type d -print -quit)" || \
+        { echo "/usr/local has files the link would drop:" >&2; find /usr/local ! -type d >&2; exit 1; }; \
+    rm -rf /usr/local && ln -s ../var/usrlocal /usr/local; \
+    printf 'd /var/usrlocal/%s 0755 root root -\n' bin etc lib lib64 libexec sbin share src \
+        > /usr/lib/tmpfiles.d/usrlocal-dirs.conf; \
+    test "$(readlink /usr/local)" = ../var/usrlocal; \
+    grep -q '^d /var/usrlocal ' /usr/lib/tmpfiles.d/rpm-ostree-0-integration-opt-usrlocal.conf
+
 # Host log forwarding. rsyslog.conf REPLACES the stock RHEL one, which reads
 # the journal with imjournal -- that module silently stops following after a
 # journal rotation and takes the whole ingest path down with it. Here journald
