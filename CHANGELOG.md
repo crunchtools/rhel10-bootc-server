@@ -52,6 +52,10 @@ All notable changes to this project are documented here. The format follows
   it, and this repo's own signature policy refuses that pull on Exedore. The
   image job already reported free-disk as not enforced here (sdlc#118).
 
+### Fixed
+
+- `.sdlc/bin/sdlc` is sdlc's current bootstrap again: cosign comes from Red Hat's hardened image on registry.access.redhat.com, never ghcr.io (a2130).
+
 ## [1.8.2] - 2026-11-26
 
 ### Fixed
