@@ -20,6 +20,7 @@ All notable changes to this project are documented here. The format follows
   goes with it; git history keeps it.
 
 ### Changed
+- ci.yml's `gate` job gains `id-token: write`, so sdlc's scott-rules check can ask the Ashigaru Desk whether Scott approved a fenced rule change (a2271).
 - **The GO-2026-6612/GO-2026-6604 ignores now expire 2027-01-08** (a1682),
   30 days past 2026-12-09 with Scott's ok: Red Hat has not shipped fixed
   podman, skopeo or toolbox builds yet. Still remove them when errata ship.
