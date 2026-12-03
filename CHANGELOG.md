@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+- **/usr/local survives a reboot** (a2064). The RHEL 10 base ships
+  `/usr/local` as read-only composefs content, so the Ashigaru seat_host
+  tools Ansible copies into `/usr/local/libexec` only landed under
+  `bootc usr-overlay` and vanished at gloval's 2026-11-29 reboot, leaving
+  `seat-audit-check.service` failed and the host degraded. `/usr/local` is
+  now a link to `/var/usrlocal`, with tmpfiles creating its subdirectories.
+  After the first boot on this image, re-run Ashigaru's `host.yml` once to
+  put the tools back; from then on they persist.
+
 ### Removed
 - **The `Disk image` and `Backfill signatures` workflows** (a1790). The disk
   build needs real root, and the fleet `ci.yml` runs no privileged job or
