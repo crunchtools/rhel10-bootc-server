@@ -33,3 +33,13 @@ ignore:
   - vulnerability: GO-2026-6612
     package:
       location: "/sysroot/ostree/repo/objects/4d/fb07eefce70d218e026e2061efa98768f5c04a44f0fc4e9883831b573cc473.file"
+  # Any of the base's ostree copies of golang.org/x/net v0.59.0, the build podman-6.1.4-1.el10_3 links. The hash-pinned
+  # entries above break each time Red Hat rebuilds the base: the 2026-12-07 rebuild moved its podman from 6.1.1 to 6.1.4,
+  # that object got a new name, and the 2.0.0 release failed the gate (a2498). The store holds only the base's commit,
+  # and the name and version keep this to the one module build. Red Hat has no fixed build as of 2026-12-09; remove
+  # when errata ship; expires 2027-01-08 (a1682, a2498)
+  - vulnerability: GO-2026-6612
+    package:
+      name: "golang.org/x/net"
+      version: "v0.59.0"
+      location: "/sysroot/ostree/repo/objects/**"
