@@ -6,17 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-### Fixed
-- **/usr/local survives a reboot** (a2064). The RHEL 10 base ships
-  `/usr/local` as read-only composefs content, so the Ashigaru seat_host
-  tools Ansible copies into `/usr/local/libexec` only landed under
-  `bootc usr-overlay` and vanished at gloval's 2026-11-29 reboot, leaving
-  `seat-audit-check.service` failed and the host degraded. `/usr/local` is
-  now a link to `/var/usrlocal`, with tmpfiles creating its subdirectories.
-  After the first boot on this image, re-run Ashigaru's `host.yml` once to
-  put the tools back; from then on they persist.
+## [2.0.0] - 2026-12-09
+
+### Added
+
+- **Seat audit trail support** (a1057). `audispd-plugins` is installed, so
+  auditd's syslog plugin can hand each worker seat's command records to
+  rsyslog, and `rsyslog.conf` now includes `/etc/rsyslog.d/*.conf`, so the
+  seat-fence forwarder to Dolza's collector is read instead of ignored. Both
+  were applied by hand on gloval and exedore (usr-overlay) on 2026-11-26.
+
+### Changed
+
+- ci.yml's `gate` job gains `id-token: write`, so sdlc's scott-rules check can ask the Ashigaru Desk whether Scott approved a fenced rule change (a2271).
+- **The GO-2026-6612/GO-2026-6604 ignores now expire 2027-01-08** (a1682),
+  30 days past 2026-12-09 with Scott's ok: Red Hat has not shipped fixed
+  podman, skopeo or toolbox builds yet. Still remove them when errata ship.
 
 ### Removed
+
 - **The `Disk image` and `Backfill signatures` workflows** (a1790). The disk
   build needs real root, and the fleet `ci.yml` runs no privileged job or
   digest dispatch, so it is `scripts/disk.sh`, run as root on a host such as
@@ -28,27 +36,6 @@ All notable changes to this project are documented here. The format follows
   verify against the bootc key; the other 11 are rollback digests since
   deleted or no longer anonymously readable, which nothing can sign. The list
   goes with it; git history keeps it.
-
-### Changed
-- ci.yml's `gate` job gains `id-token: write`, so sdlc's scott-rules check can ask the Ashigaru Desk whether Scott approved a fenced rule change (a2271).
-- **The GO-2026-6612/GO-2026-6604 ignores now expire 2027-01-08** (a1682),
-  30 days past 2026-12-09 with Scott's ok: Red Hat has not shipped fixed
-  podman, skopeo or toolbox builds yet. Still remove them when errata ship.
-
-### Fixed
-- **digest-gate signs its fixture with cosign v3** (a1057). sdlc 0.18.0 runs
-  Hummingbird's cosign 3.1.6, which refuses `--tlog-upload=false` without
-  `--use-signing-config=false`; the fixture sign now passes both legacy-format
-  flags, as sdlc's own signing does.
-
-### Added
-- **Seat audit trail support** (a1057). `audispd-plugins` is installed, so
-  auditd's syslog plugin can hand each worker seat's command records to
-  rsyslog, and `rsyslog.conf` now includes `/etc/rsyslog.d/*.conf`, so the
-  seat-fence forwarder to Dolza's collector is read instead of ignored. Both
-  were applied by hand on gloval and exedore (usr-overlay) on 2026-11-26.
-
-### Removed
 - **linux-mcp-server** (RT#1568). The Josui Prime host-administration path
   through Trentina went unused (one call in its retained logs, and that one
   failed), so the pinned install, policy, unit, preflight and its fence
@@ -57,15 +44,26 @@ All notable changes to this project are documented here. The format follows
   josui-rescue ssh path is unchanged.
 
 ### Fixed
+
+- **/usr/local survives a reboot** (a2064). The RHEL 10 base ships
+  `/usr/local` as read-only composefs content, so the Ashigaru seat_host
+  tools Ansible copies into `/usr/local/libexec` only landed under
+  `bootc usr-overlay` and vanished at gloval's 2026-11-29 reboot, leaving
+  `seat-audit-check.service` failed and the host degraded. `/usr/local` is
+  now a link to `/var/usrlocal`, with tmpfiles creating its subdirectories.
+  After the first boot on this image, re-run Ashigaru's `host.yml` once to
+  put the tools back; from then on they persist.
+- **digest-gate signs its fixture with cosign v3** (a1057). sdlc 0.18.0 runs
+  Hummingbird's cosign 3.1.6, which refuses `--tlog-upload=false` without
+  `--use-signing-config=false`; the fixture sign now passes both legacy-format
+  flags, as sdlc's own signing does.
 - **No boot job for a free-disk alone** (a1654). `[tool.sdlc.image]` drops
   `free-disk = true`. With `boot = "none"` it was the only thing scheduling a
   boot job, which pulls the unsigned `gated-<sha>` digest before promote signs
   it, and this repo's own signature policy refuses that pull on Exedore. The
   image job already reported free-disk as not enforced here (sdlc#118).
-
-### Fixed
-
 - `.sdlc/bin/sdlc` is sdlc's current bootstrap again: cosign comes from Red Hat's hardened image on registry.access.redhat.com, never ghcr.io (a2130).
+- ci.yml takes the work-item and includes inputs current sdlc sends when it dispatches a release, so `sdlc release --item` no longer fails with HTTP 422 (a2494).
 
 ## [1.8.2] - 2026-11-26
 
