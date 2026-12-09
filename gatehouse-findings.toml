@@ -7,3 +7,19 @@ file = "install/wifi.ks.example"
 evidence = "SSID=$(cat <<'__WIFI_KS_SSID_END__'\n@SSID@\n__WIFI_KS_SSID_END__\n)\nPSK=$(cat <<'__WIFI_KS_PSK_END__'\n@PSK@\n__WIFI_KS_PSK_END__\n)"
 status = "not-a-bug"
 reason = "A WPA passphrase is 8-63 printable ASCII characters and cannot hold a newline, and the values are typed by the operator into a local copy of a kickstart whose %pre and %post they already write as root. An SSID with an embedded newline followed by the delimiter is not an input this template meets; quotes and $ are, and the heredocs handle those."
+
+[[findings]]
+agent = "security"
+category = "security"
+file = ".grype.yaml"
+evidence = "- vulnerability: GO-2026-6612\n  package:\n    name: \"golang.org/x/net\"\n    version: \"v0.59.0\"\n    location: \"/sysroot/ostree/repo/objects/**\""
+status = "not-a-bug"
+reason = "The pinned instance is not knowable ahead of time: an ostree object's name is its content hash and changes with every rebuild of Red Hat's base, which is how 2.0.0 failed (a2498). /sysroot/ostree/repo holds only the base's commit, so every match is Red Hat's own build of x/net v0.59.0, the one already accepted in /usr/bin/podman and /usr/bin/toolbox under a1682. Any other version or module still fails, and the rule expires on 2027-01-08 with the rest."
+
+[[findings]]
+agent = "constitution"
+category = "constitution"
+file = ".grype.yaml"
+evidence = "- vulnerability: GO-2026-6612\n  package:\n    name: \"golang.org/x/net\"\n    version: \"v0.59.0\"\n    location: \"/sysroot/ostree/repo/objects/**\""
+status = "not-a-bug"
+reason = "No change to this repo can put anything in /sysroot/ostree/repo: dnf, COPY and RUN write to /usr and /etc, and the store holds only the FROM image's commit. What the Containerfile installs is still scanned at its own path with no exception for it. Accepting this unfixed Red Hat build until 2027-01-08 is the existing baseline Scott approved (a1654, a1682); this entry only follows that build when Red Hat renames the object."
